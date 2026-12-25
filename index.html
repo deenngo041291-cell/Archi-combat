@@ -266,6 +266,8 @@ function draw(){
  g.setTransform(1,0,0,1,-L,0);g.save();if(S.shake)g.translate(Math.random()*8-4,Math.random()*8-4);
  const bg=img(BG);if(bg.complete)g.drawImage(bg,L-5,400-W/2-5,W+10,W/2+10);
  g.fillStyle='#1d1b3a99';g.fillRect(L-5,-5,W+10,85);
+ crowd();
+ if(watching())txt(S.crowd.find(c=>c.id===me)?.out?'BẠN ĐÃ BỊ LOẠI · ĐANG XEM':'ĐANG CHỜ ĐẾN LƯỢT',400,385,18,'#ffd23f');
  S.f.forEach((a,i)=>{
   let pose='idle';
   if(S.win||S.ko&&S.ko<120)pose=S.f[1-i].hp<a.hp?'win':'down';
@@ -337,7 +339,7 @@ function draw(){
   g.restore();
   for(let n=0;n<60;n++){g.fillStyle=['#ffd23f','#35d0ba','#ff5d5d','#fff'][n%4];g.save();g.translate(L+(n*137)%W+Math.sin(t*3+n)*20,(n*71+t*(90+n%7*25))%420-10);g.rotate(t*4+n);g.fillRect(-4,-2,9,5);g.restore()}
  }
- $('pad').style.visibility=S.intro>110?'hidden':'';$('again').hidden=!S.win;$('change').hidden=!S.win;if(!S.win)$('swap').hidden=true;
+ $('pad').style.visibility=S.intro>110?'hidden':'';$('again').hidden=!S.win||((mode=='host'||mode=='guest')&&!S.champ);if(watching())$('pad').style.visibility='hidden';$('change').hidden=!S.win;if(!S.win)$('swap').hidden=true;
 }
 function txt(t,x,y,size,col){g.font='900 '+size+'px system-ui';g.textAlign='center';g.lineWidth=size/8;g.strokeStyle='#1d1b3a';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
 const MOVE={deen:'CHẠY DEADLINE!',tling:'LÀM LẠI PHƯƠNG ÁN!'};
@@ -410,6 +412,7 @@ for(const id in CH){
  b.onclick=()=>{
   $('swap').hidden=true;$('who').value=id;
   if(mode=='guest'){conn.send({who:id});return}
+  if(mode=='host'){member(0).who=id;return}
   pick[0]=id;if(mode=='solo'){const l=Object.keys(CH).filter(c=>c!=id);pick[1]=l[Math.random()*l.length|0]}
   S=fresh();
  };
@@ -417,11 +420,76 @@ for(const id in CH){
 }
 const say=t=>$('msg').textContent=t;
 function begin(m){mode=m;document.body.classList.add('play');try{document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock?.('landscape')).catch(()=>{})}catch(e){}pick[0]=$('who').value;if(m=='solo'){const l=Object.keys(CH).filter(c=>c!=pick[0]);pick[1]=l[Math.random()*l.length|0]}S=fresh();$('menu').hidden=true;document.activeElement.blur()}
-function wire(c,m){
+// phòng: chủ phòng giữ danh sách, người vào trước đấu trước, thắng ở lại, thua bị loại
+let room=[],ids=[0,1],me=0,nextId=1,endAt=0,champ='';
+const member=id=>room.find(m=>m.id===id);
+function match(){
+ pick=ids.map(i=>member(i).who);
+ const sid=S.sid;S=fresh();S.sid=sid;endAt=0;champ='';
+}
+function challenger(){return room.find(m=>!m.out&&!ids.includes(m.id))}
+function newCup(){
+ room.forEach(m=>m.out=false);
+ if(room.length<2)return;
+ ids=[room[0].id,room[1].id];match();
+}
+function hostFrame(){
+ if(S.win&&!champ){
+  if(!endAt)endAt=Date.now()+5000;
+  else if(Date.now()>endAt){
+   const w=S.wins[0]==2?0:1,lose=member(ids[1-w]);if(lose)lose.out=true;
+   const n=challenger();
+   if(n){ids[1-w]=n.id;match()}
+   else{champ=CH[member(ids[w]).who][0];S.win=champ+' vô địch';winAt=0}
+  }
+ }
+ step(ids.map(i=>{const m=member(i);return m?(m.id?m.keys:keys):{}}));
+ S.ids=ids;S.champ=champ;
+ S.crowd=room.filter(m=>!ids.includes(m.id)).map(m=>({id:m.id,who:m.who,out:m.out}));
+ if(++tick%2==0)for(const m of room)if(m.conn&&m.conn.open)m.conn.send(S);
+}
+function leave(id){
+ room=room.filter(m=>m.id!==id);
+ const k=ids.indexOf(id);
+ if(k<0)return;
+ const n=challenger()||room.find(m=>!ids.includes(m.id));
+ if(n){n.out=false;ids[k]=n.id;match()}
+ else{mode=null;say('Đối thủ đã thoát. Đang chờ người mới…')}
+}
+function accept(c){
+ const m={id:nextId++,who:'tling',keys:{},conn:c,out:false};
+ c.on('open',()=>c.send({me:m.id}));
+ c.on('data',d=>{
+  if(d=='again'){if(champ)newCup()}
+  else if(d.who){
+   if(!CH[d.who])return;
+   m.who=d.who;
+   if(member(m.id))return;
+   room.push(m);
+   if(!mode&&room.length>1){ids=[0,m.id];begin('host');match()}
+  }else m.keys=d;
+ });
+ c.on('close',()=>leave(m.id));
+}
+function wire(c){
  conn=c;
- c.on('open',()=>{begin(m);if(m=='guest')c.send({who:$('who').value});say(m=='host'?'Bạn đứng bên trái':'Bạn đứng bên phải')});
- c.on('data',d=>{if(m=='host'){if(d=='again'){if(S.win)S=fresh()}else if(d.who){pick[1]=CH[d.who]?d.who:'tling';S=fresh()}else Object.assign(remote,d)}else S=d});
- c.on('close',()=>{say('Mất kết nối. Tải lại trang để chơi tiếp.');mode=null});
+ c.on('open',()=>{begin('guest');c.send({who:$('who').value})});
+ c.on('data',d=>{if(d.me!=null)me=d.me;else S=d});
+ c.on('close',()=>{say('Mất kết nối với chủ phòng. Tải lại trang để chơi tiếp.');$('msg').style.opacity=1;mode=null});
+}
+function crowd(){
+ const list=S.crowd||[];
+ list.slice(0,8).forEach((c,n)=>{
+  const x=190+n*70,m=img(SPR[c.who][c.out?'crouch':Math.floor(Date.now()/450+n)%2?'idle':'idle2'][0]);
+  g.save();g.globalAlpha=c.out?.55:.9;if(c.out)g.filter='grayscale(1)';
+  if(m.complete)g.drawImage(m,x-m.width*.3,292-m.height*.6,m.width*.6,m.height*.6);
+  g.restore();
+  txt((c.out?'✖ ':'')+CH[c.who][0]+(c.id===me?' (bạn)':''),x,305,13,'#fff6e0');
+ });
+}
+function watching(){
+ if(mode!='host'&&mode!='guest')return false;
+ return!!S.ids&&!S.ids.includes(me);
 }
 function net(id){
  if(!window.Peer){say('Không tải được thư viện kết nối. Kiểm tra mạng rồi tải lại.');return null}
@@ -435,17 +503,18 @@ $('host').onclick=()=>{
  if(!net(PRE+code))return;
  say('Đang tạo phòng…');
  peer.on('open',()=>say('Mã phòng: '+code+'. Đang chờ đối thủ…'));
- peer.on('connection',c=>{if(conn&&conn.open)c.close();else wire(c,'host')});
+ me=0;room=[{id:0,who:$('who').value,conn:null,out:false}];mode=null;
+ peer.on('connection',c=>{if(room.length>=10)c.close();else accept(c)});
 };
 $('join').onclick=()=>{
  const code=$('code').value.trim();
  if(!code){say('Nhập mã phòng trước đã.');return}
  if(!net())return;
  say('Đang vào phòng…');
- peer.on('open',()=>wire(peer.connect(PRE+code),'guest'));
+ peer.on('open',()=>wire(peer.connect(PRE+code)));
 };
 $('solo').onclick=()=>{if(peer)peer.destroy();begin('solo');say('Máy tính: A D đi, W nhảy, J đấm, K đá, L đỡ, S ngồi, O vật, bấm đúp A/D để lướt, U skill, I ultimate (đầy thanh vàng)')};
-$('again').onclick=()=>{if(mode=='guest')conn.send('again');else S=fresh()};
+$('again').onclick=()=>{if(mode=='guest')conn.send('again');else if(mode=='host')newCup();else S=fresh()};
 function set(k,v){keys[k]=v;if(mode=='guest'&&conn.open)conn.send(keys)}
 for(const type of['keydown','keyup'])addEventListener(type,e=>{const k=MAP[e.key.length>1?e.key:e.key.toLowerCase()];if(k&&mode){e.preventDefault();set(k,type=='keydown')}});
 document.querySelectorAll('[data-k]').forEach(b=>{
@@ -468,7 +537,7 @@ setInterval(()=>{
  const now=performance.now();acc=Math.min(acc+now-last,200);last=now;
  while(acc>=1000/60){
   acc-=1000/60;
-  if(mode=='host'||mode=='solo'){step([keys,mode=='solo'?think():remote]);if(mode=='host'&&++tick%2==0&&conn.open)conn.send(S)}
+  if(mode=='host')hostFrame();else if(mode=='solo')step([keys,think()]);
  }
  sounds();draw();
 },16);
