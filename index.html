@@ -269,6 +269,7 @@ function draw(){
  crowd();
  if(watching())txt(S.crowd.find(c=>c.id===me)?.out?'BẠN ĐÃ BỊ LOẠI · ĐANG XEM':'ĐANG CHỜ ĐẾN LƯỢT',400,385,18,'#ffd23f');
  S.f.forEach((a,i)=>{
+  if(S.wait&&i)return;
   let pose='idle';
   if(S.win||S.ko&&S.ko<120)pose=S.f[1-i].hp<a.hp?'win':'down';
   else if(!a.hp)pose='down';
@@ -345,6 +346,7 @@ function txt(t,x,y,size,col){g.font='900 '+size+'px system-ui';g.textAlign='cent
 const MOVE={deen:'CHẠY DEADLINE!',tling:'LÀM LẠI PHƯƠNG ÁN!'};
 function hud(L,W){
  if(!mode)return;
+ if(S.wait){txt('MÃ PHÒNG: '+roomCode,400,122,40,'#ffd23f');txt(netState,400,150,16,'#fff6e0');return}
  txt(Math.ceil(S.time/60),400,45,34,'#ffb627');
  S.wins.forEach((n,i)=>{for(let k=0;k<2;k++){g.beginPath();g.arc(i?455+k*18:345-k*18,66,6,0,7);g.fillStyle=k<n?'#ffb627':'#0008';g.fill()}});
  if(S.intro>110){$('msg').hidden=true;
@@ -433,7 +435,18 @@ function newCup(){
  if(room.length<2)return;
  ids=[room[0].id,room[1].id];match();
 }
+// phòng chờ: chủ phòng vào sân ngay, đứng tập một mình đến khi có người vào
+let roomCode='',netState='';
+function waitRoom(){
+ const sid=S.sid;ids=[0,-1];endAt=0;champ='';room[0].out=false;pick=[room[0].who,room[0].who];
+ S=fresh();S.sid=sid;S.wait=true;S.intro=0;
+}
 function hostFrame(){
+ if(S.wait){
+  const d=S.f[1];d.x=770;d.down=d.inv=999;
+  if(S.cine)S.cine--;else fight([keys,{}]);
+  return;
+ }
  if(S.win&&!champ){
   if(!endAt)endAt=Date.now()+5000;
   else if(Date.now()>endAt){
@@ -454,7 +467,7 @@ function leave(id){
  if(k<0)return;
  const n=challenger()||room.find(m=>!ids.includes(m.id));
  if(n){n.out=false;ids[k]=n.id;match()}
- else{mode=null;say('Đối thủ đã thoát. Đang chờ người mới…')}
+ else waitRoom();
 }
 function accept(c){
  const m={id:nextId++,who:'tling',keys:{},conn:c,out:false};
@@ -466,7 +479,7 @@ function accept(c){
    m.who=d.who;
    if(member(m.id))return;
    room.push(m);
-   if(!mode&&room.length>1){ids=[0,m.id];begin('host');match()}
+   if(S.wait){ids=[0,m.id];match()}
   }else m.keys=d;
  });
  c.on('close',()=>leave(m.id));
@@ -498,13 +511,30 @@ function net(id){
  peer.on('error',e=>say(e.type=='peer-unavailable'?'Không thấy phòng này. Kiểm tra lại mã.':'Lỗi kết nối ('+e.type+'). Thử lại.'));
  return peer;
 }
+const newCode=()=>String(1000+Math.random()*9000|0);
+function openRoom(){
+ if(!net(PRE+roomCode))return false;
+ const p=peer;let opened=false;netState='Đang kết nối máy chủ ghép phòng…';
+ p.on('open',()=>{opened=true;netState='Đưa mã này cho bạn bè. Đang chờ đối thủ…'});
+ p.on('connection',c=>{if(room.length>=10)c.close();else accept(c)});
+ p.on('error',e=>{
+  if(e.type=='unavailable-id'&&!opened)roomCode=newCode();
+  netState='Chưa kết nối được ('+e.type+'). Đang thử lại…';say('');
+ });
+ return true;
+}
+// mất kết nối máy chủ thì tự nối lại
+setInterval(()=>{
+ if(mode!='host'||!peer)return;
+ if(peer.destroyed)openRoom();
+ else if(peer.disconnected){netState='Mất kết nối máy chủ. Đang nối lại…';peer.reconnect()}
+ else if(peer.open)netState='Đưa mã này cho bạn bè. Đang chờ đối thủ…';
+},3000);
 $('host').onclick=()=>{
- const code=String(1000+Math.random()*9000|0);
- if(!net(PRE+code))return;
- say('Đang tạo phòng…');
- peer.on('open',()=>say('Mã phòng: '+code+'. Đang chờ đối thủ…'));
- me=0;room=[{id:0,who:$('who').value,conn:null,out:false}];mode=null;
- peer.on('connection',c=>{if(room.length>=10)c.close();else accept(c)});
+ roomCode=newCode();
+ me=0;room=[{id:0,who:$('who').value,conn:null,out:false}];
+ if(!openRoom())return;
+ begin('host');waitRoom();say('');
 };
 $('join').onclick=()=>{
  const code=$('code').value.trim();
