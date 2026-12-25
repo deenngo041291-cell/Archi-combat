@@ -160,7 +160,18 @@ function hurt(a,o,dmg,stun,push,level){
  o.x+=a.face*(guard?8:push);
  return!guard;
 }
-function start(a,n){sfx('swing');if(Math.random()<.35)sfx('ha',a.c);a.act=n;a.t=0;a.hit=false}
+// mỗi lần bấm Đấm / Đá đổi sang kiểu kế tiếp: f = khung hình, ox = lao tới, rise = bật lên, r = nghiêng, spin = xoay người
+const VAR={
+ p:[{f:['p1','p','p3']},                                  // đấm thẳng
+    {f:['p1','grab','p3'],ox:20,r:.06},                   // đẩy song chưởng
+    {f:['crouch','up','p3'],rise:26,r:-.12},              // móc lên
+    {f:['p1','p','p3'],spin:1,ox:30,r:.16}],              // đấm xoay người
+ k:[{f:['k1','k','k3']},                                  // đá ngang
+    {f:['k1','sweep','k3'],ox:22,r:-.08},                 // đá tạt
+    {f:['tuck','air','land'],rise:60,ox:30},              // phi cước
+    {f:['k1','k','k3'],spin:1,rise:20,r:-.24}]            // đá xoay
+};
+function start(a,n){if(VAR[n])a['n'+n]=a.var=((a['n'+n]??-1)+1)%VAR[n].length;sfx('swing');if(Math.random()<.35)sfx('ha',a.c);a.act=n;a.t=0;a.hit=false}
 function sfx(n,c){S.snd.push([(S.sid=(S.sid||0)+1),n,c]);if(S.snd.length>8)S.snd.shift()}
 function step(inp){
  if(S.win)return fight(inp);
@@ -288,11 +299,17 @@ function draw(){
    :pose=='walk'?'walk'+(a.mv==a.face?cyc(4,110):5-cyc(4,110))
    :pose=='run'?'run'+cyc(2,90):pose=='dash'?'run1'
    :pose=='jump'?(a.vy>4?'jump':'tuck')
-   :pose=='p'||pose=='rush'?(a.t<5?'p1':a.t<13?'p':'p3')
-   :pose=='k'?(a.t<11?'k1':a.t<23?'k':'k3'):pose=='throw'?'up':pose;
+   :pose=='p'?VAR.p[a.var||0].f[a.t<5?0:a.t<13?1:2]
+   :pose=='rush'?(a.t<5?'p1':a.t<13?'p':'p3')
+   :pose=='k'?VAR.k[a.var||0].f[a.t<11?0:a.t<23?1:2]:pose=='throw'?'up':pose;
   const[src,ax]=F[fr]||F[pose]||F[FB[pose]]||F.idle,m=img(src),br=pose=='idle'?1+Math.sin(Date.now()/180)*.012:1;
   g.fillStyle='#0005';g.beginPath();g.ellipse(a.x,345,42,8,0,0,7);g.fill();
   const q=anim(a,i,pose);
+  if(pose=='p'||pose=='k'){
+   const M=VAR[pose][a.var||0],b=Math.sin(Math.PI*Math.min(1,a.t/(pose=='p'?20:30))),w=pose=='p'?5:11;
+   q.ox+=(M.ox||0)*b;q.oy-=(M.rise||0)*b;q.r+=(M.r||0)*b;
+   if(M.spin&&a.t<w){const c=Math.cos(a.t/w*6.28);q.sx*=Math.abs(c)<.25?.25*(c<0?-1:1):c}
+  }
   g.save();g.translate(q.x,345-q.y+q.oy);g.scale(a.face,1);g.translate(q.ox,0);g.rotate(q.r);g.scale(q.sx,q.sy);if(a.jumps==2&&a.y>20&&pose=='jump'){g.translate(0,-80);g.rotate(Math.max(0,12-a.vy)/24*6.28);g.translate(0,80)}
   if(a.dash||a.rush){g.globalAlpha=.25;if(m.complete){g.drawImage(m,-ax-26,-m.height);g.drawImage(m,-ax-50,-m.height)}g.globalAlpha=1}
   if(!F.down&&pose=='down'){g.translate(70,-28);g.rotate(-1.52)}
