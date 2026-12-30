@@ -742,4 +742,12 @@ const up=update;update=function(dt){up(dt);if(box.style.display!='none')box.styl
 window.allyDraw=list=>{if(!A||A.lv!=lv||away())return;list.push([A.y,()=>{const now=performance.now()/1000,n=pick=='sgen',u=1-Math.max(0,A.atk)/.4,i=A.atk>0?(n?(u<.45?16:17):12+Math.min(5,u*6|0)):A.mv?(n?2+(now*6|0)%2:6+(now*8|0)%6):(n?(now*2|0)%2:(now*5|0)%6),q=dep(A.y);
  g.save();g.fillStyle='#0006';g.beginPath();g.ellipse(A.x,A.y,30*q,9*q,0,0,7);g.fill();g.restore();sf(pick,i,A.x,A.y,K[pick][1]*q,A.f,1);text(K[pick][0],A.x,A.y-K[pick][1]*q-8,15,'#7dff8a')}])};
 }
+</script><style>
+.col{position:fixed!important;bottom:auto!important;transform:none!important;margin:0!important;width:156px!important;height:38px!important;box-sizing:border-box!important;padding:0 6px!important;font:800 13px "Be Vietnam Pro",system-ui!important;white-space:nowrap;text-align:center}
+.lvc:hover{transform:none!important}#cont::before{display:none}
+@media(max-width:600px){.col{width:128px!important;height:34px!important;font-size:11px!important}}
+</style><script>
+setInterval(()=>{const all=[...document.querySelectorAll('button')],put=(k,side,n)=>{const b=all.find(e=>e.textContent.includes(k)&&!e.closest('#bag'));if(!b||b.closest('div[style*="z-index: 46"]'))return;b.classList.add('col');b.style.setProperty('left',side=='l'?'10px':'auto','important');b.style.setProperty('right',side=='r'?'10px':'auto','important');b.style.setProperty('top',`calc(${52+n*46}px + env(safe-area-inset-top,0px))`,'important')};
+if(state!='title')return;put('Chơi mới','l',0);put('Bạn đồng hành','l',1);put('Gian hàng','r',-.9);put('Túi đồ','r',.1);put('Nhiệm vụ','r',1.1);
+for(const d of document.querySelectorAll('div.hud'))if(d.textContent.startsWith('📜'))d.style.visibility='hidden'},200)
 </script></body></html>
