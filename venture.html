@@ -19,7 +19,7 @@ const C=document.getElementById('c'),g=C.getContext('2d');
 const PEND={};const I=s=>{const i=new Image;if(s[0]=='@')(PEND[s]=PEND[s]||[]).push(i);else i.src=s;return i};
 const H={};for(const k in D.h)H[k]=D.h[k].map(f=>[I(f[0]),f[1],f[2]]);
 const WK=D.wk.map(I),Z=D.z.map(I),PET=D.pet.map(I),HANG=I(D.hang),NPC=I(D.npc),POSTER=I(D.poster),MAPS=D.maps.concat(S2.m).map(I);
-const RS=Math.min(2,Math.max(1,devicePixelRatio||1,1.5));C.width=1280*RS;C.height=720*RS;let cam={x:640,y:360,z:1.25},punch=0,slow=0;
+const RS=Math.min(matchMedia('(pointer:coarse)').matches?1.5:2,Math.max(1,devicePixelRatio||1,1.5));C.width=1280*RS;C.height=720*RS;let cam={x:640,y:360,z:1.25},punch=0,slow=0;
 function view(){const z=cam.z+punch;return{z,ox:640-clamp(cam.x,640/z,WW()-640/z)*z,oy:360-clamp(cam.y,360/z,720-360/z)*z}}
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);C.style.width=1280*s+'px';C.style.height=720*s+'px'}onresize=fit;fit();
 // [tên, nhiệm vụ, [loại zombie], trùm]
@@ -363,7 +363,7 @@ function pauseUI(){g.fillStyle='#050b10cc';g.fillRect(0,0,1280,720);text('Tạm 
 function quest(){const q=performance.now()/1000;g.save();g.strokeStyle='#ffd45a';g.lineWidth=3;g.shadowColor='#ffd45a';g.shadowBlur=14;for(const r of[34,25]){g.beginPath();g.ellipse(300,412,r+Math.sin(q*4)*2,(r+Math.sin(q*4)*2)*.42,0,0,7);g.stroke()}g.restore();shadow(300,412,18);sf('tlig',(performance.now()/250|0)%4,300,414,115,P&&P.x<300?-1:1);if(state=='walk'){const y=282+Math.sin(q*5)*5;g.save();g.translate(300,y);g.rotate(Math.PI/4);g.fillStyle='#3a2a10';g.fillRect(-14,-14,28,28);g.lineWidth=3;g.strokeStyle='#ffc83c';g.strokeRect(-14,-14,28,28);g.restore();text('!',300,y+10,30,'#ffd63c')}}
 function title(){g.drawImage(POSTER,0,0,1280,720);const v=g.createLinearGradient(0,590,0,660);v.addColorStop(0,'#0c081000');v.addColorStop(1,'#0c0810');g.fillStyle=v;g.fillRect(0,590,1280,130);g.globalAlpha=.65+.35*Math.sin(performance.now()/300);text('Chạm để bắt đầu',640,690,36,'#ffc83c');g.globalAlpha=1}
 function draw(){g.setTransform(RS,0,0,RS,0,0);g.imageSmoothingQuality='high';HOME.hidden=state!='title';if(state=='title')return title();g.save();const V=view();if(shake>0)g.translate((Math.random()-.5)*shake*70,(Math.random()-.5)*shake*70);g.translate(V.ox,V.oy);g.scale(V.z,V.z);
- const m=wide()?wide().img:MAPS[lv];g.drawImage(m,0,0,WW(),720);
+ const m=wide()?wide().img:MAPS[lv];g.drawImage(m,0,0,WW(),720);shopDraw();
  if(state=='walk'||state=='talk'){quest();hero();g.restore();g.save();if(state=='walk'){g.restore();text('Đến gặp TLIG để nhận nhiệm vụ',640,60,28,'#ffd63c');joyUI();return}
   g.restore();g.save();g.translate(0,-440);g.fillStyle='#16121af0';g.fillRect(190,500,900,200);
   text('TLIG',220,545,30,'#ffc83c','left');['Cổng Trời Đất đã nứt, zombie đang tràn xuống SPANA.','Mở đường qua cầu, lên sân thượng và đóng cổng trước khi trời sáng.','Coi chừng Hang dưới chân cầu!'].forEach((s,i)=>text(s,220,585+i*32,22,'#fff','left'));text('Chạm hoặc bấm J để nhận nhiệm vụ',1070,688,20,'#7dff8a','right');g.restore();return}
@@ -501,4 +501,21 @@ addEventListener('keydown',e=>{if(e.key=='1')eat('hp');if(e.key=='2')eat('str')}
 setInterval(()=>{box.style.display=state=='play'&&!paused?'flex':'none';if(state!='play')return;FOOD.forEach(([id,,,,short],i)=>{const n=bag()[id];bs[i].textContent='🍜 '+short+' ×'+n+(id=='str'&&STRON?' ✓':'');bs[i].style.opacity=n?1:.45})},200)}
 const load3=load;load=function(n){STRON=0;load3(n)};
 const update3=update;update=function(dt){if(wide()&&P){if(!inside(P.x,P.y))[P.x,P.y]=[320,650];for(const e of E||[])if(!inside(e.x,e.y))Object.assign(e,spot())}update3(dt)};
+</script><script>
+// Tiệm Bún Bò Bà Dĩm đặt trên đường
+const shopImg=document.querySelector('img[alt="Tiệm Bún Bò Bà Dĩm"]'),SPOT={};
+function shopSpot(){const k=lv+(wide()?'w':'');if(SPOT[k])return SPOT[k];
+ if(lv==0&&!wide())return SPOT[k]={x:885,y:480,dx:775,dy:480};
+ for(let y=300;y<700;y+=10){let n=0;for(let x=0;x<WW();x+=40)if(inside(x,y))n++;if(n*40<WW()*.45)continue;
+  for(let x=WW()-180;x>100;x-=20)if(inside(x,y+25)&&inside(x-90,y+25))return SPOT[k]={x,y:y+8,dx:x,dy:y+45}}
+ return SPOT[k]={x:START[lv][0],y:START[lv][1]-60,dx:START[lv][0],dy:START[lv][1]}}
+function shopDraw(){if(!['walk','talk','play','clear'].includes(state)||!shopImg.complete)return;const q=shopSpot(),h=250*Math.max(.7,dep(q.y)),w=h*shopImg.naturalWidth/shopImg.naturalHeight;
+ g.fillStyle='#0005';g.beginPath();g.ellipse(q.x,q.y-4,w*.45,12,0,0,7);g.fill();g.drawImage(shopImg,q.x-w/2,q.y-h,w,h);text('Bún bò Bà Dĩm',q.x,q.y-h-8,20,'#ffc83c')}
+{const b=document.createElement('button');b.textContent='🍜 Vào tiệm Bà Dĩm';b.style.cssText='position:fixed;z-index:26;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));display:none;border:2px solid #fc3;border-radius:22px;padding:10px 18px;background:#fc3;color:#1a1206;font:800 15px system-ui;cursor:pointer;white-space:nowrap';document.body.append(b);
+const openBtn=[...document.querySelectorAll('button')].find(e=>e.textContent=='Gian hàng'),box=shopImg.closest('div[style*="z-index: 50"]');let held=false;
+const near=()=>{if(!P||!['walk','play'].includes(state))return false;const q=shopSpot();return Math.hypot(P.x-q.dx,(P.y-q.dy)*1.6)<130};
+const enter=()=>{if(!near()||box.style.display=='block'||paused)return;if(state=='play'){paused=true;held=true}openBtn.onclick()};
+b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault()});b.onclick=enter;
+addEventListener('keydown',e=>{if(e.key=='e'||e.key=='E')enter()});
+setInterval(()=>{const shut=box.style.display!='block';if(held&&shut){held=false;paused=false}b.style.display=shut&&!paused&&near()?'block':'none'},120)}
 </script></body></html>
