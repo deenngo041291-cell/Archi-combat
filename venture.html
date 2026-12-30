@@ -615,4 +615,112 @@ function wear(r){const job=++fitJob,q=[];SETS.forEach((set,n)=>ORIG[n].forEach((
    else if(f[0].complete&&f[0].naturalWidth)try{set[i]=[paint(f[0],FIT[r]),f[1],f[2]]}catch(e){}else q.push(t)}
   if(q.length)setTimeout(step,20)};step()}
 setInterval(()=>{const a=worn('a'),r=a?a.r:-1;if(r!==fitNow){fitNow=r;wear(r)}},300);
+</script><style>
+:root{--or:#f7a531;--hex:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
+.ab{font:800 clamp(12px,2vw,17px) "Be Vietnam Pro",system-ui!important;color:#ffe9b8!important;background:linear-gradient(#a8641c,#5a3210 55%,#3b200c)!important;border:2px solid var(--or)!important;border-radius:9px!important;box-shadow:inset 0 0 0 2px #2a1606,0 0 10px #f7a53166,0 3px 0 #1c0f05;text-shadow:0 2px 2px #000;cursor:pointer}
+.ab:active{transform:translateY(2px)}
+#cont{top:auto!important;right:auto!important;left:50%!important;transform:translateX(-50%);bottom:calc(31vw/6 + 52px)!important;bottom:calc(min(17.5vh,9vw) + 54px)!important;min-width:min(360px,52vw);padding:7px 34px!important;border:0!important;border-radius:0!important;clip-path:var(--hex);background:linear-gradient(105deg,transparent 40%,#fff6 50%,transparent 60%) 0 0/250% 100%,linear-gradient(#ffc35a,#d97a12 50%,#7a3f08)!important;color:#fff!important;font-size:clamp(17px,3vw,28px)!important;animation:shine 2.6s linear infinite,pulse 1.6s ease-in-out infinite}
+#cont small{display:block;font-size:.5em;color:#ffeac0}#cont i{display:block;height:5px;margin:3px auto 0;width:70%;background:#0008;border-radius:3px}#cont b{display:block;height:100%;background:#ffe27a;border-radius:3px}
+@keyframes shine{from{background-position:120% 0,0 0}to{background-position:-60% 0,0 0}}
+@keyframes pulse{50%{filter:drop-shadow(0 0 12px #ffb030)}}
+#lvbar{bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;left:1.5vw!important;right:1.5vw!important;padding:18px 8px 7px!important;gap:1vw!important;background:linear-gradient(#232a36ee,#0c0f16f2);border:2px solid #8a6a3a;border-radius:14px;box-shadow:0 0 0 3px #0008,0 -6px 24px #0009}
+#lvbar::before{content:"CHỌN MÀN CHƠI";position:absolute;top:-11px;left:50%;transform:translateX(-50%);clip-path:var(--hex);background:linear-gradient(#4a3418,#1d1409);color:#ffd27a;font:800 13px system-ui;padding:4px 30px;white-space:nowrap}
+#lvbar button{position:relative;height:min(17.5vh,9vw);aspect-ratio:auto!important;transition:transform .15s,box-shadow .15s;box-shadow:inset 0 0 14px #000a}
+#lvbar button:hover:enabled,#lvbar button.cur{transform:translateY(-4px) scale(1.04);box-shadow:0 0 16px #ffae2b}
+#lvbar button.cur::after{content:"ĐANG CHƠI";position:absolute;top:-8px;left:50%;transform:translateX(-50%);font:800 10px system-ui;background:#f7a531;color:#241300;border-radius:6px;padding:2px 7px;white-space:nowrap}
+#lvbar button:disabled::after{content:"🔒";position:absolute;top:22%;font-size:20px}
+.side{left:auto!important;right:calc(10px + env(safe-area-inset-right,0px))!important;min-width:128px;padding:7px 12px!important}
+#newg{position:fixed;z-index:30;display:none;left:calc(10px + env(safe-area-inset-left,0px));top:52px;padding:7px 14px}
+.ember{position:fixed;z-index:29;bottom:-8px;width:4px;height:4px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 2px #ff7a18;pointer-events:none;animation:rise linear infinite}
+@keyframes rise{to{transform:translate(40px,-105vh);opacity:0}}
+#bag{position:fixed;z-index:60;inset:0;display:none;flex-direction:column;gap:6px;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));color:#eef;font:700 clamp(11px,1.7vw,15px) "Be Vietnam Pro",system-ui;background:radial-gradient(circle at 25% 40%,#2b3a55,#0a0d15 70%);animation:pop .2s}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+#bag .top{display:flex;justify-content:space-between;align-items:center;gap:8px}#bag h2{margin:0;color:#ffd27a;font-size:1.35em;text-shadow:0 0 12px #f7a53188}
+#bag .mid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:8px}
+#bag .pan{border:2px solid #55617a;border-radius:12px;background:#121826dd;box-shadow:inset 0 0 26px #000a;min-height:0;position:relative}
+#bag .doll{position:absolute;left:50%;bottom:6%;height:86%;transform:translateX(-50%);filter:drop-shadow(0 0 14px #5ab4ff88);animation:breath 3s ease-in-out infinite;transform-origin:bottom}
+@keyframes breath{50%{transform:translateX(-50%) scaleY(1.015)}}
+.cell{position:relative;border:2px solid #49546b;border-radius:9px;background:#0d1320;display:flex;align-items:center;justify-content:center;aspect-ratio:1;cursor:pointer;padding:0;color:#667}
+.cell img{width:82%;height:82%;object-fit:contain}.cell.sel{outline:3px solid #fff;outline-offset:1px}
+.cell.r3{animation:pulse 1.4s ease-in-out infinite}.cell u{position:absolute;bottom:0;left:0;right:0;font:800 9px system-ui;text-decoration:none;background:#f7a531;color:#201000;text-align:center}
+#bag .slot{position:absolute;width:19%;max-width:66px}#bag .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px;padding:6px;overflow:auto;align-content:start;flex:1;min-height:0}
+#bag .right{display:flex;flex-direction:column}#bag .info{display:flex;align-items:center;gap:8px;padding:5px 8px;border-top:1px solid #49546b;min-height:42px}#bag .info div{flex:1}
+#bag .shop{display:flex;gap:6px;overflow-x:auto;align-items:center}#bag .shop .cell{width:44px;flex:none}
+#bag button.ab{padding:5px 11px;white-space:nowrap}#bag button:disabled{opacity:.4}
+.reveal{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000c;font-size:22px}
+.reveal::before{content:"";position:absolute;width:70vmax;height:70vmax;background:repeating-conic-gradient(currentColor 0 8deg,transparent 8deg 24deg);opacity:.22;border-radius:50%;animation:spin 9s linear infinite;-webkit-mask:radial-gradient(#000,transparent 68%)}
+@keyframes spin{to{transform:rotate(1turn)}}
+.reveal img{width:min(38vh,190px);animation:boom .5s cubic-bezier(.2,2,.4,1);position:relative}@keyframes boom{from{transform:scale(0) rotate(-60deg)}}
+</style><script>
+{const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const all=[...document.querySelectorAll('button')],find=t=>all.find(b=>b.textContent.startsWith(t));
+const bar=find('SPANA').parentNode,shopB=find('Gian hàng'),bagB=find('🎒'),cont=all.find(b=>b.parentNode==document.body&&b.style.zIndex=='30'&&b!=shopB&&b!=bagB&&!b.textContent);
+bar.id='lvbar';for(const b of[shopB,bagB]){b.classList.add('ab','side')}shopB.textContent='🛒 Gian hàng';
+// nút chơi tiếp / chơi mới
+const c=$('button','ab');c.id='cont';c.style.cssText='position:fixed;z-index:30;display:none';document.body.append(c);if(cont)cont.remove();
+const nw=$('button','ab','⚔ Chơi mới');nw.id='newg';document.body.append(nw);
+for(const b of[c,nw])b.addEventListener('pointerdown',e=>e.stopPropagation());
+nw.onclick=()=>{if(state!='title')return;audio();nw.blur();history.replaceState(null,'',location.pathname+location.search);next()};
+c.onclick=()=>{const d=readSave();if(state!='title')return;if(!d)return nw.onclick();audio();c.blur();P=null;score=readW().m;load(d.lv-1);pet=d.lv>=3?{x:P.x,y:P.y,t:0,cd:1,bite:0,born:0}:null;playLevel()};
+// tàn lửa bay
+const embers=[...Array(16)].map((_,i)=>{const e=$('div','ember');e.style.cssText=`left:${i*6.4+Math.random()*4}%;animation-duration:${5+Math.random()*5}s;animation-delay:-${Math.random()*9}s`;document.body.append(e);return e});
+let key='';setInterval(()=>{const t=state=='title',d=t&&readSave();c.style.display=nw.style.display=t?'block':'none';for(const e of embers)e.style.display=t?'block':'none';
+ shopB.style.top=t?'10px':'10px';if(t)bagB.style.setProperty('top','58px','important');else bagB.style.removeProperty('top');bagB.classList.toggle('side',t);
+ const k=d?d.lv:0;if(t&&key!=k+'t'){key=k+'t';c.innerHTML=d?`▶ CHƠI TIẾP<small></small><i><b style="width:${Math.round(k/(ST.length-1)*100)}%"></b></i>`:'▶ BẮT ĐẦU';if(d)c.querySelector('small').textContent='Màn '+ST[k][0];
+  const area=!d?-1:k<7?0:k<9?1:k<10?2:k<15?3:4;[...bar.children].forEach((b,i)=>b.classList.toggle('cur',i==area))}},200);
+// Túi đồ
+const box=$('div');box.id='bag';document.body.append(box);let sel=null,tab='all',held=false;
+box.addEventListener('pointerdown',e=>e.stopPropagation());addEventListener('keydown',e=>{if(box.style.display=='flex')e.stopImmediatePropagation()},true);
+const btn=(t,fn,off)=>{const b=$('button','ab',t);b.disabled=!!off;b.onclick=fn;return b};
+const cell=(it,on,x='')=>{const b=$('button','cell '+(it?'r'+it.r:'')+(it&&sel&&sel.id==it.id?' sel':''));if(it){b.style.borderColor=RAR[it.r][1];b.style.background=`radial-gradient(${RAR[it.r][1]}55,#0d1320 75%)`;const i=$('img');i.src=iconImg(it).src;i.alt=label(it);b.append(i,$('em',0,label(it)),$('s',0,stat(it)),$('var',0,'₫ '+PRICE[it.r].toLocaleString('vi-VN')))}else b.textContent=x;if(on&&worn(it.s)&&worn(it.s).id==it.id)b.append($('u',0,'Đang dùng'));b.onclick=()=>{if(it){sel=it;render()}};return b};
+function reveal(it){const r=$('div','reveal');r.style.color=RAR[it.r][1];const i=$('img');i.src=iconImg(it).src;r.append(i,$('b',0,label(it)),$('span',0,RAR[it.r][0]+' · '+stat(it)));r.onclick=()=>r.remove();box.append(r)}
+function render(){const w=inv();box.textContent='';const done=()=>{saveW();render()};
+ const top=$('div','top');top.append($('h2',0,'🎒 TÚI ĐỒ & TRANG BỊ'),$('span',0,'₫ '+w.m.toLocaleString('vi-VN')+' · Sát thương +'+gear('atk')+'% · Giảm đòn '+gear('def')+'% · Chí mạng '+gear('crit')+'%'),btn('✕ Đóng',()=>{box.style.display='none';if(held){held=false;paused=false}}));
+ const mid=$('div','mid'),L=$('div','pan'),R=$('div','pan right');
+ const a=worn('a'),im=$('img','doll');im.src=(a?POSE[a.r][1][0]:H0.idle[0][0]).src||'';im.alt='Nhân vật';L.append(im);
+ for(const[k,pos]of[['w','left:4%;top:34%'],['h','right:4%;top:6%'],['a','left:4%;top:6%'],['r','right:4%;top:34%']]){const it=worn(k),b=cell(it,false,SLOT[k][0]);b.classList.add('slot');b.style.cssText+=';position:absolute;'+pos;b.title=SLOT[k][1];L.append(b)}
+ const tabs=$('div','top');tabs.style.padding='5px 6px 0';const T=$('div');for(const[k,n]of[['all','Tất cả'],['w','Vũ khí'],['gear','Trang bị']]){const b=btn(n,()=>{tab=k;render()});if(tab!=k)b.style.opacity=.55;T.append(b,' ')}tabs.append($('span',0,'Trong túi '+w.inv.length+'/24'),T);
+ const g2=$('div','grid'),list=w.inv.filter(i=>tab=='all'||(tab=='w'?i.s=='w':i.s!='w')).sort((x,y)=>y.r-x.r);for(const it of list)g2.append(cell(it,true));for(let i=list.length;i<24;i++)g2.append(cell(null,false,'+'));
+ const info=$('div','info');if(sel&&!w.inv.some(i=>i.id==sel.id))sel=null;
+ if(sel){const it=sel,cur=worn(it.s),on=cur&&cur.id==it.id,df=it.v-(cur?cur.v:0),val=PRICE[it.r]/4|0,t=$('div',0,label(it)+' · '+stat(it)+(on?'':df>0?'  ▲'+df:df<0?'  ▼'+-df:''));t.style.color=RAR[it.r][1];
+  info.append(t,btn(on?'Tháo':'Mặc',()=>{on?delete w.eq[it.s]:w.eq[it.s]=it.id;done()}),btn('Bán ₫'+val,()=>{w.inv.splice(w.inv.indexOf(it),1);if(on)delete w.eq[it.s];w.m+=val;score=w.m;sel=null;done()},on))}else info.textContent='Chạm vào một món để xem, mặc hoặc bán.';
+ R.append(tabs,g2,info);mid.append(L,R);
+ const sh=$('div','shop pan');sh.style.padding='5px 8px';sh.append($('b',0,'🍜 Tiệm Bà Dĩm'));const full=w.inv.length>=24;
+ const buy=(it,price,boss)=>{sh.append(it?cell(null,false,''):$('span',0,'🎁'));if(it){const q=sh.lastChild,i=$('img');i.src=iconImg(it).src;i.alt=label(it);q.style.borderColor=RAR[it.r][1];q.append(i)}
+  sh.append(btn((it?'':'Rương bí ẩn ')+'₫'+price.toLocaleString('vi-VN'),()=>{const n=mkItem(it?it.r:rollR(true),it&&it.s);w.m-=price;score=w.m;give(n);sel=n;done();if(!it)reveal(n)},w.m<price||full))};
+ buy(null,3000);for(const[r,k]of[[0,'w'],[1,'w'],[0,'h'],[1,'a'],[2,'a'],[1,'r']])buy({s:k,r,v:0},PRICE[r]);
+ box.append(top,mid,sh)}
+bagB.onclick=()=>{bagB.blur();if(state=='play'){paused=true;held=true}render();box.style.display='flex'}}
+</script><style>
+#bag h2{text-shadow:0 0 14px #ffb52e}
+#bag .pan{border:2px solid #56708c!important;box-shadow:inset 0 0 26px #000a,0 0 0 1px #0008,0 0 14px #4aa8ff33!important;background:linear-gradient(160deg,#1b2a3e,#0b111d)!important}
+#bag .hd{display:block;margin:0 auto 4px;width:max-content;padding:3px 22px;color:#ffd98a;font-weight:800;border:2px solid #d99a2b;border-radius:4px;background:#2a2014;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+#bag .grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))!important;align-content:start;grid-template-rows:none!important;grid-auto-rows:108px!important}
+#bag .grid .cell{aspect-ratio:auto!important;height:100%!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:2px}
+#bag .grid .cell img{height:48%!important;width:auto!important;max-width:90%;object-fit:contain}
+#bag .cell em,#bag .cell s,#bag .cell var{display:none;font-style:normal;text-decoration:none;line-height:1.15;text-align:center;color:#fff}
+#bag .grid em{display:block;font-size:10px;font-weight:800}#bag .grid s{display:block;font-size:9px;opacity:.8}#bag .grid var{display:block;font-size:10px;color:#ffd45a}
+#bag .grid .r2,#bag .grid .r3{animation:rar 1.8s ease-in-out infinite}@keyframes rar{50%{filter:brightness(1.3) drop-shadow(0 0 6px #c064ff)}}
+#bag .cap{position:absolute;font:700 10px system-ui;color:#fff;width:84px;text-align:center;pointer-events:none}#bag .cap b{display:block;color:#ffd45a}
+.hud{position:fixed;z-index:31;font:800 13px "Be Vietnam Pro",system-ui;color:#fff;background:linear-gradient(#24344a,#0d1522);border:2px solid #d99a2b;border-radius:9px;padding:6px 12px;box-shadow:0 3px 10px #000a;text-decoration:none;cursor:pointer}
+#cont{overflow:hidden}#cont::after{content:attr(data-sub);display:block;font-size:12px;opacity:.9}
+#cont::before{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:#fff8;transform:skewX(-20deg);animation:shine 2.6s infinite}@keyframes shine{60%,100%{left:120%}}
+.lvc{position:relative;transition:transform .15s}.lvc:hover{transform:translateY(-5px)}.lvc[data-star]::before{content:attr(data-star);position:absolute;top:2px;right:4px;color:#ffd45a;font-size:12px}
+.lvc.now{animation:now 1.4s ease-in-out infinite}.lvc.now::before{content:"ĐANG CHƠI";position:absolute;top:2px;left:50%;transform:translateX(-50%);background:#ffb52e;color:#1a1206;font-size:9px;padding:1px 6px;border-radius:6px;white-space:nowrap}@keyframes now{50%{box-shadow:0 0 18px 4px #ffb52e}}
+</style><script>
+{const $$=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;document.body.append(e);e.addEventListener('pointerdown',v=>v.stopPropagation());return e};
+const prof=$$('div','hud'),quest=$$('button','hud','📜 Nhiệm vụ'),pvp=$$('a','hud','⚔ Đấu đơn / Đấu đội'),ban=$$('div','hud'),qp=$$('div','hud');
+prof.style.cssText='left:96px;top:6px';quest.style.cssText='right:10px;top:104px';pvp.href='combat.html';pvp.style.cssText='right:10px;bottom:calc(62px + 24vh)';ban.style.cssText='left:10px;bottom:calc(62px + 24vh);font-size:11px;max-width:32vw';qp.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%);z-index:45;display:none;line-height:2;min-width:260px';
+const CH=[['SPANA',0,6],['CORA',7,8],['sLIGHT',9,9],['FOURs',10,14],['DNDT',15,17]];
+quest.onclick=()=>{const d=readSave(),l=d?d.lv:0;qp.innerHTML=CH.map(c=>(l>c[2]?'✅ ':l>=c[1]?'▶ ':'⬜ ')+'Hoàn thành khu '+c[0]).join('<br>')+'<br><small>Chạm để đóng</small>';qp.style.display='block'};qp.onclick=()=>qp.style.display='none';
+const fx=$$('canvas');fx.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:24';const x=fx.getContext('2d'),P=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()]);
+(function loop(t){const on=state=='title';fx.style.display=on?'block':'none';if(on){fx.width=innerWidth;fx.height=innerHeight;x.globalCompositeOperation='lighter';for(const p of P){p[1]-=.0008+p[2]*.0022;if(p[1]<0){p[1]=1;p[0]=Math.random()}x.fillStyle=`rgba(255,${120+p[2]*120|0},40,${p[1]*.9})`;x.beginPath();x.arc(p[0]*fx.width+Math.sin(t/700+p[2]*9)*12,p[1]*fx.height,1+p[2]*2.2,0,7);x.fill()}
+ const z=t%4200;if(z<260){x.fillStyle=`rgba(150,200,255,${.14*(1-z/260)*(z%90<45?1:.3)})`;x.fillRect(0,0,fx.width,fx.height)}}requestAnimationFrame(loop)})(0);
+setInterval(()=>{const on=state=='title'&&!document.querySelector('#bag[style*="flex"]'),d=readSave(),l=d?d.lv:0;for(const e of[prof,quest,pvp,ban])e.style.display=on?'block':'none';if(!on){qp.style.display='none'}
+ prof.textContent='LV.'+(l+1)+'  🪙 '+readW().m.toLocaleString('vi-VN');ban.textContent='📜 '+ST[l][1];const c=document.getElementById('cont');if(c)c.dataset.sub=l?'Màn '+ST[l][0]:'Hành trình mới';
+ for(const b of document.querySelectorAll('button')){const ch=CH.find(c=>b.textContent==c[0]);if(!ch)continue;b.classList.add('lvc');b.classList.toggle('now',!!d&&l>=ch[1]&&l<=ch[2]);l>ch[2]?b.dataset.star='★★★':delete b.dataset.star}
+ const bag=document.getElementById('bag');if(!bag||bag.style.display!='flex'||bag.querySelector('.hd'))return;const L=bag.querySelector('.mid .pan');if(!L)return;const h=document.createElement('span');h.className='hd';h.textContent='TRANG BỊ ĐANG MẶC';L.prepend(h);
+ for(const[k,pos]of[['w','left:2%;top:50%'],['h','right:2%;top:22%'],['a','left:2%;top:22%'],['r','right:2%;top:50%']]){const it=worn(k),c=document.createElement('div');c.className='cap';c.style.cssText=pos;c.innerHTML='<b>'+SLOT[k][1]+'</b>'+(it?label(it)+'<br>'+stat(it):'Trống');L.append(c)}
+ const tot=document.createElement('div');tot.style.cssText='position:absolute;left:0;right:0;bottom:4px;text-align:center;font:800 11px system-ui;color:#7dff8a';tot.textContent='TỔNG: Sát thương +'+gear('atk')+'% · Giảm đòn +'+gear('def')+'% · Chí mạng +'+gear('crit')+'%';L.style.position='relative';L.append(tot);
+ const R=bag.querySelector('.right'),u=document.createElement('button');u.className='ab';u.textContent='⬆ Nâng cấp trang bị';u.onclick=()=>{bag.querySelector('.top button').click();setTimeout(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Gian hàng')).click(),50)};R.append(u)},200)}
 </script></body></html>
