@@ -146,7 +146,18 @@ const DEB=[['Cầu thông rồi! Thằng Nhóc Lóc Chóc loi choi... tí tao lo
 ['Điện đã có, thang máy chạy rồi.','Chủ Đầu Tư Đổi Ý đang đứng trên sân thượng!'],
 ['Hạ được hắn rồi, nhưng cổng vẫn chưa đóng!','Kẻ mở cổng đang ở công trường bỏ hoang.'],
 ['Khe nứt phát ra từ Cổng Trời Đất phía trên.','Đi tiếp... sao đầu tao nặng quá...'],
-['Tao tỉnh rồi. Cảm ơn mày, SPANA được cứu!','Cổng đã đóng. Tối nay tao khao cà phê.']];
+['Tao tỉnh rồi. Cảm ơn mày, SPANA được cứu!','Cổng đã đóng. Tối nay tao khao cà phê.'],
+['Vòng xoay CORA sạch rồi!','Vào sảnh CORA tiếp thôi.'],
+['Sảnh CORA đã yên. Song Nghê được giải rồi!','Đi tiếp qua sLIGHT.'],
+['Hạc Vân Thiên đã chịu thua!','Đi tiếp: FOURs đang chờ.'],
+['Ải Tùng đã qua!','Sang ải tiếp theo.'],
+['Ải Cúc đã qua!','Sang ải tiếp theo.'],
+['Ải Trúc đã qua!','Sang ải tiếp theo.'],
+['Ải Mai đã qua!','Giờ tới lượt Toàn.'],
+['Bốn mùa đã yên!','Đi tiếp qua DNDT.'],
+['Qua được một chặng DNDT!','Đi sâu vào trong thôi.'],
+['Thêm một chặng nữa xong!','Phía trước là trận cuối.'],
+['Downtown đã yên. Làm tốt lắm!','Nghỉ tay, hẹn khu tiếp theo.']];
 function foe(e){if(e.wall&&!e.dead){const W=e.wall,q=dep(W.y);if(W.t<.9){g.save();g.strokeStyle='#ff4b3a';g.fillStyle='#ff4b3a44';g.lineWidth=3;g.beginPath();g.ellipse(W.x,W.y,90*q,40*q,0,0,7);g.fill();g.stroke();g.restore()}else{const f=WALL[Math.min(3,(W.t-.9)*7|0)],z=1.25*q;g.save();g.globalAlpha=Math.min(1,(2.6-W.t)*3);g.drawImage(f[0],W.x+f[1]*z,W.y+f[2]*z,f[0].width*z,f[0].height*z);g.restore()}}
  if(B4[e.boss]){const k=e.boss,t=performance.now()/1000,f=P.x<e.x?-1:1,q=dep(e.y),c=t*8|0,u=e.lunge>0?Math.max(0,1-e.lunge/.45):0,one=0;let i=0,ox=0,oy=0,r=0,sy=1;
  if(e.dead){i=20+Math.min(3,e.dt*4|0);if(one){i=0;r=-f*Math.max(0,.3-e.dt*.15);sy=1-Math.min(.22,e.dt*.4)}}else if(e.stun>0){i=18+(e.stun>.1?0:1);if(one){i=0;r=-f*.14}}else if(e.wind>0){i=12+(e.wind>.3?0:1);if(one){i=0;r=-f*(.6-e.wind)*.4}}else if(e.lunge>0){i=14+Math.min(3,u*4|0);ox=f*35*q*Math.sin(u*Math.PI);if(one){i=0;r=f*.38*Math.sin(u*Math.PI);ox*=2}}else if(e.mv){i=6+c%6;if(one){i=0;oy=Math.abs(Math.sin(t*9))*9*q;r=Math.sin(t*9)*.05}}else{i=(t*5|0)%6;if(one){i=0;sy=1+Math.sin(t*3)*.015}}
@@ -175,7 +186,7 @@ function endScreen(){const el=(performance.now()-endAt)/1000;if(el<1.2)return;co
  if(!dead){const n=1+(P.hp>=60)+(t0<75);for(let i=0;i<3;i++){const p=Math.min(1,Math.max(0,(el-1.6-i*.3)*4));text('★',520+i*120,260,i<n?40+50*p:60,i<n&&p>0?'#ffd63c':'#555')}
   text(`Thời gian ${Math.round(t0)}s   •   Combo cao nhất ${best}   •   HP ${Math.ceil(P.hp)}   •   ₫ ${score}`,640,320,24);
   g.fillStyle='#16121aee';g.beginPath();g.roundRect(260,370,760,190,18);g.fill();text('TLIG',290,415,30,'#ffc83c','left');sf('tlig',0,200,560,200);
-  let c=Math.max(0,(el-2)*45|0);DEB[lv].forEach((l,i)=>{text(l.slice(0,c),290,465+i*40,24,'#fff','left');c=Math.max(0,c-l.length)});
+  let c=Math.max(0,(el-2)*45|0);(DEB[lv]||[]).forEach((l,i)=>{text(l.slice(0,c),290,465+i*40,24,'#fff','left');c=Math.max(0,c-l.length)});
   if(lv==2){const p=Math.min(1,Math.max(0,(el-2.2)/1.5));rays(1140,420,190,'#7dff8a30',12);g.globalAlpha=a*(1-p);sf('hang',19,1140,520,220);g.globalAlpha=a*p;sf('pet',0,1140,520,190,-1);g.globalAlpha=a;text(p<1?'Đang thu phục...':'PET MỚI: CHIHUAHUA HANG',1110,565,20,'#7dff8a')}}
  if(el>2.8){g.globalAlpha=.6+.4*Math.sin(el*5);text(dead?'Chạm để chơi lại màn này':state=='win'?'Chạm để về trang đầu':'Chạm để nhận nhiệm vụ tiếp',640,660,28,'#7dff8a')}g.restore()}
 function load(n){t0=0;best=0;lv=n;const s=ST[n];P={x:START[n][0],y:START[n][1],hp:P?Math.min(100,P.hp+40):100,dir:1,a:'idle',t:0,q:0,hit:new Set,cd:0,cu:0};
