@@ -1083,10 +1083,21 @@ function viHero(n,i,x,y,h,face,al){const now=performance.now(),a=P.a;if(a!==viA)
   else if(back||P.up&&(a==='up'||a==='idle'))k=walk?18+(now/90|0)%6:18;else k=walk?6+(now/80|0)%6:(now/170|0)%6;
   if((state==='clear'||state==='win')&&HF[window.HEROID].f.length>42)k=44+Math.min(2,(now/250|0)%4);drawHF(window.HEROID,k,x,y,h,face,al)}
 const poseD=window.newPose;if(poseD)window.newPose=function(){return window.HEROID!=='dien'?false:poseD.apply(this,arguments)};
-{const b=document.createElement('button');b.className='col';const NAMES={dien:'Điện',vi:'Vĩ',toan:'Toàn',nhum:'Nhung',pet:'Hằng'},lab=()=>b.textContent='🧑 Chơi: '+NAMES[window.HEROID];if(!NAMES[window.HEROID])window.HEROID='dien';lab();
- b.style.cssText='position:fixed;z-index:47;left:10px;top:calc(144px + env(safe-area-inset-top,0px));display:none;background:#5a3410;color:#ffe2a6;border:2px solid #d99a2b;border-radius:8px';
- b.onclick=()=>{const ids=Object.keys(NAMES);window.HEROID=ids[(ids.indexOf(window.HEROID)+1)%ids.length];try{localStorage.setItem('venture-hero',window.HEROID)}catch(e){}lab()};document.body.append(b);
- setInterval(()=>b.style.display=state==='title'?'block':'none',200)}
+{const NAMES={dien:['Điện','Kiếm sĩ'],vi:['Vĩ','Villa, shophouse'],toan:['Toàn','Gymmer cao tầng'],nhum:['Nhung','Tửu lượng đỉnh'],pet:['Hằng','PCCC nóng tính']};if(!NAMES[window.HEROID])window.HEROID='dien';
+ const mk=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt)e.textContent=txt;return e};
+ // chặn chạm lọt xuống màn tiêu đề (nếu không game sẽ tự vào chơi)
+ const guard=e=>{for(const n of['pointerdown','pointerup','mousedown','touchstart','touchend','click'])e.addEventListener(n,v=>v.stopPropagation())};
+ const b=mk('button','position:fixed;z-index:47;left:10px;display:none;background:#5a3410;color:#ffe2a6;border:2px solid #d99a2b;border-radius:8px');b.className='col';b.style.setProperty('top','calc(144px + env(safe-area-inset-top,0px))','important');
+ const box=mk('div','position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#08101cf2;color:#ffd27a;font:800 18px "Be Vietnam Pro",system-ui;padding:10px;box-sizing:border-box;overflow:auto');
+ const lab=()=>b.textContent='🧑 Chơi: '+NAMES[window.HEROID][0];
+ const open=()=>{box.textContent='';box.style.display='flex';const row=mk('div','display:flex;flex-wrap:wrap;gap:8px;justify-content:center');
+  for(const[id,[n,d]]of Object.entries(NAMES)){const c=mk('button','width:min(17vw,140px);min-width:96px;padding:8px 4px;border-radius:12px;background:#142238;color:#eef2fa;font:800 14px "Be Vietnam Pro",system-ui;border:3px solid '+(id===window.HEROID?'#ffb43a':'#2c4a6a'));
+   const im=mk('img','display:block;margin:0 auto 4px;height:min(42vh,190px);max-width:100%;object-fit:contain');im.src=id==='dien'?HERO.src:HF[id].f[0][0].src;
+   c.append(im,mk('div','',n),mk('div','font-size:11px;color:#9fb4cc',d));c.onclick=()=>{window.HEROID=id;try{localStorage.setItem('venture-hero',id)}catch(e){}lab();box.style.display='none'};row.append(c)}
+  const x=mk('button','padding:6px 22px;border-radius:8px;background:#5a3410;color:#ffe2a6;border:2px solid #d99a2b','Đóng');x.onclick=()=>box.style.display='none';
+  box.append(mk('div','','Chọn nhân vật'),row,x)};
+ lab();guard(b);guard(box);b.onclick=open;document.body.append(b,box);
+ setInterval(()=>{b.style.display=state==='title'?'block':'none';if(state!=='title')box.style.display='none'},200)}
 </script>
 <script>
 // Chiêu riêng theo nhân vật (hình hiệu ứng vẽ tay), gắn vào 2 nút chiêu (spin, ult)
