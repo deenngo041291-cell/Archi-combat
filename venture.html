@@ -1189,4 +1189,51 @@ const dr=draw;draw=function(){dr();if(state!=='play')return;const C=view();g.sav
  g.save();g.setTransform(RS,0,0,RS,0,0);g.fillStyle='#160a0ce0';g.fillRect(0,250,1280,120);g.fillStyle='#ff4b3a';g.fillRect(0,250,1280,5);g.fillRect(0,365,1280,5);
  text('⚠ BOSS XUẤT HIỆN ⚠',x,292,24,'#ffd63c');text(ST[lv][1].toUpperCase(),1280-x,345,48,'#fff');g.restore()}}
 </script>
+<script>
+/* TLIG: động tác + hiệu ứng từ sprite sheet mới */
+{const O={idle0:[-34,-147],idle1:[-34,-147],idle2:[-34,-148],idle3:[-34,-147],crouch:[-53,-127],air:[-57,-139],land:[-54,-123],run0:[-67,-134],run1:[-75,-137],skid:[-67,-141],hurt0:[-53,-151],hurt1:[-46,-149],fall:[-76,-105],down:[-95,-57],bell:[-28,-75],branch:[-90,-101],petals:[-53,-55],flower:[-27,-54]};
+const I={};for(const n in O){I[n]=new Image;I[n].src='tlig/'+n+'.webp'}
+const P_=[],now=()=>performance.now()/1000;
+V.tlig=[I.branch,I.bell];
+/* hạt: cánh hoa / hoa rơi */
+function emit(n,x,y,vx,vy,gr,life,sz){if(P_.length<160)P_.push({n,x,y,vx,vy,gr,life,sz,t:now(),r:Math.random()*6})}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function burst(x,y,c){for(let i=0;i<c;i++)emit(i%3?'petals':'flower',x,y,rnd(-160,160),rnd(-220,20),320,rnd(.6,1.2),rnd(14,30))}
+function parts(){const t=now();for(let i=P_.length-1;i>=0;i--){const p=P_[i],u=t-p.t,im=I[p.n];if(u>p.life){P_.splice(i,1);continue}if(!im.width)continue;
+ g.save();g.globalAlpha*=Math.min(1,(p.life-u)*3);g.translate(p.x+p.vx*u,p.y+p.vy*u+p.gr*u*u/2);g.rotate(p.r+u*3);const s=p.sz/im.width;g.drawImage(im,-p.sz/2,-im.height*s/2,p.sz,im.height*s);g.restore()}}
+let drawn=0;
+/* hiệu ứng theo trạng thái */
+function aura(st,x,y,s,face){const t=now(),H=147*s,hit=t-drawn>.012;drawn=t;if(!hit)return;
+ if(st=='idle'&&Math.random()<.04)emit('petals',x+rnd(-50,50)*s,y-H-10,rnd(-20,20),30,20,1.6,18*s);
+ if(st=='run'&&Math.random()<.5)emit('petals',x-face*30*s,y-rnd(10,90)*s,-face*rnd(60,140),rnd(-40,20),90,.7,rnd(14,26)*s);
+ if(st=='wind'){g.save();g.globalCompositeOperation='lighter';g.strokeStyle='#ffd66b';g.lineWidth=3;for(let i=0;i<2;i++){const u=(t*1.8+i/2)%1;g.globalAlpha=1-u;g.beginPath();g.arc(x,y-H-24*s,14+u*55*s,0,7);g.stroke()}g.restore();
+  if(I.bell.width){g.save();g.translate(x,y-H-50*s);g.rotate(Math.sin(t*16)*.45);g.drawImage(I.bell,-22*s,0,44*s,44*s*I.bell.height/I.bell.width);g.restore()}}}
+const prev={};
+function state_(who,st,x,y,s){if(st!=prev[who]){if(st=='hurt'&&prev[who]!='down')burst(x,y-90*s,9);if(st=='down')burst(x,y-30*s,28);if(st=='atk')burst(x,y-110*s,12);prev[who]=st}}
+function put(n,x,y,s,face,al){const im=I[n];if(!im.width)return;g.save();g.globalAlpha*=al;g.translate(x,y);g.scale(face*s,s);g.drawImage(im,...O[n]);g.restore()}
+/* boss */
+const sf0=sf;
+sf=function(n,i,x,y,h,face=1,al=1){if(n!='tlig'||!I.down.width)return sf0(n,i,x,y,h,face,al);
+ const s=h/147,t=now();let f,st='idle';
+ if(i>=16){f=['hurt0','hurt1','fall','down'][i-16];st='down'}
+ else if(i>=12){f=i==12?'hurt0':'hurt1';st='hurt'}
+ else if(i>=10)st='atk';else if(i>=8)st='wind';else if(i>=4)st='run';
+ state_('boss',st,x,y,s);aura(st,x,y,s,face);
+ if(st=='idle')f='idle'+(t*4|0)%4;
+ if(f)put(f,x,y,s,face,al);
+ else{const k=st=='atk'?14+(i-10):st=='wind'?12+(i-8):6+(t*9|0)%6;drawHF('tlig',k,x,y,h,face,al)}
+ parts()};
+/* TLIG khi là nhân vật chơi */
+const set=(k,n)=>{if(I[n])HF.tlig.f[k]=[I[n],...O[n],182/147]};
+[0,1,2,3,0,1].forEach((v,k)=>set(k,'idle'+v));
+['crouch','crouch','air','air','land','land','run0','run1','run0','run1','run1','skid','hurt0','hurt1','hurt1','hurt1','fall','down'].forEach((n,j)=>set(24+j,n));
+const hf0=drawHF;
+drawHF=function(id,i,x,y,h,face,al=1){hf0(id,i,x,y,h,face,al);if(id!='tlig'||sf.busy)return;
+ if(!(state=='play'||state=='dead'))return;
+ const s=h/147,st=i>=39&&i<=41?'down':i>=36&&i<=38?'hurt':i>=30&&i<=35?'run':i>=12&&i<=17?'atk':i<6?'idle':'';
+ if(i>=6&&i<=11)return;state_('hero',st,x,y,s);aura(st,x,y,s,face);parts()};
+/* tránh vẽ hạt hai lần khi boss mượn khung của drawHF */
+const sf1=sf;sf=function(...a){sf.busy=1;try{sf1(...a)}finally{sf.busy=0}};
+}
+</script>
 </body></html>
